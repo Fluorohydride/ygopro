@@ -6,7 +6,7 @@
 
 namespace ygo {
 
-class MenuHandler: public irr::IEventReceiver {
+class MenuHandler final : public irr::IEventReceiver {
 public:
 	bool OnEvent(const irr::SEvent& event) override;
 	irr::s32 prev_operation{ 0 };
