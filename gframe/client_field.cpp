@@ -17,7 +17,6 @@ ClientField::ClientField() {
 		szone[p].resize(8, 0);
 	}
 }
-ClientField::~ClientField() = default;
 void ClientField::Clear() {
 	for(int i = 0; i < 2; ++i) {
 		deck[i].clear();
