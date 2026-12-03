@@ -13,10 +13,8 @@ project "irrlicht"
     }
 
     filter { "system:windows" }
-        if USE_DXSDK then
-            includedirs { "$(DXSDK_DIR)Include" }
-            defines { "IRR_COMPILE_WITH_DX9_DEV_PACK" }
-        else
+        defines { "IRR_COMPILE_WITH_DX9_DEV_PACK" }
+        if not USE_DXSDK then
             defines { "NO_IRR_COMPILE_WITH_DIRECT3D_9_" }
         end
 

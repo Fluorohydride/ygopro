@@ -306,12 +306,6 @@ end
 if GetParam("no-dxsdk") then
     USE_DXSDK = false
 end
-if USE_DXSDK and os.istarget("windows") then
-    if not os.getenv("DXSDK_DIR") then
-        print("::warning:: DXSDK_DIR environment variable not set, it seems you don't have the DirectX SDK installed. DirectX mode will be disabled.")
-        USE_DXSDK = false
-    end
-end
 
 if GetParam("no-audio") then
     USE_AUDIO = false
