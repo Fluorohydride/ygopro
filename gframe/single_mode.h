@@ -2,14 +2,10 @@
 #define SINGLE_MODE_H
 
 #include <cstdint>
-#include <vector>
 
 namespace ygo {
 
 class SingleMode {
-private:
-	static void ReloadLocation(int player, int location, int flag, std::vector<unsigned char>& queryBuffer);
-
 public:
 	static bool StartPlay();
 	static void StopPlay(bool is_exiting = false);

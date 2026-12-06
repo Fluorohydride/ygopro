@@ -15,6 +15,11 @@ namespace {
 	bool is_continuing{};
 	Replay last_replay;
 	size_t last_replay_response_size{};
+
+	inline void ReloadLocation(int player, int location, int flag, std::vector<unsigned char>& queryBuffer) {
+		query_field_card(pduel, player, location, flag, queryBuffer.data(), 0);
+		mainGame->dField.UpdateFieldCard(mainGame->LocalPlayer(player), location, queryBuffer.data());
+	}
 }
 
 bool SingleMode::StartPlay() {
@@ -815,10 +820,6 @@ bool SingleMode::SinglePlayAnalyze(unsigned char* msg, unsigned int len) {
 		}
 	}
 	return is_continuing;
-}
-inline void SingleMode::ReloadLocation(int player, int location, int flag, std::vector<unsigned char>& queryBuffer) {
-	query_field_card(pduel, player, location, flag, queryBuffer.data(), 0);
-	mainGame->dField.UpdateFieldCard(mainGame->LocalPlayer(player), location, queryBuffer.data());
 }
 void SingleMode::SinglePlayRefresh(int flag) {
 	std::vector<unsigned char> queryBuffer;
