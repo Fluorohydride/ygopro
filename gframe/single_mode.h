@@ -3,15 +3,11 @@
 
 #include <cstdint>
 #include <vector>
-#include "replay.h"
 
 namespace ygo {
 
 class SingleMode {
 private:
-	static intptr_t pduel;
-	static bool is_closing;
-	static bool is_continuing;
 	static void ReloadLocation(int player, int location, int flag, std::vector<unsigned char>& queryBuffer);
 
 public:
@@ -31,10 +27,6 @@ public:
 	static void SinglePlayReload();
 
 	static uint32_t MessageHandler(intptr_t fduel, uint32_t type);
-
-protected:
-	static Replay last_replay;
-	static size_t last_replay_response_size;
 };
 
 }

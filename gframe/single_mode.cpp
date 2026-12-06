@@ -4,15 +4,18 @@
 #include "duelclient.h"
 #include "game.h"
 #include "data_manager.h"
+#include "replay.h"
 #include "../ocgcore/ocgapi.h"
 
 namespace ygo {
 
-intptr_t SingleMode::pduel = 0;
-bool SingleMode::is_closing = false;
-bool SingleMode::is_continuing = false;
-Replay SingleMode::last_replay;
-size_t SingleMode::last_replay_response_size = 0;
+namespace {
+	intptr_t pduel{};
+	bool is_closing{};
+	bool is_continuing{};
+	Replay last_replay;
+	size_t last_replay_response_size{};
+}
 
 bool SingleMode::StartPlay() {
 	std::thread(SinglePlayThread).detach();
