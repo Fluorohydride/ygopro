@@ -84,6 +84,7 @@ void SingleMode::SinglePlayThread() {
 	}
 	if(slen == 0) {
 		end_duel(pduel);
+		pduel = 0;
 		return;
 	}
 	mainGame->gMutex.lock();
@@ -159,6 +160,7 @@ void SingleMode::SinglePlayThread() {
 	if(mainGame->actionParam)
 		last_replay.SaveReplay(mainGame->ebRSName->getText());
 	end_duel(pduel);
+	pduel = 0;
 	if(!is_closing) {
 		mainGame->gMutex.lock();
 		mainGame->dInfo.isStarted = false;
