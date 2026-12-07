@@ -211,9 +211,8 @@ bool ReplayMode::StartDuel() {
 				new_tag_card(pduel, code, 1, LOCATION_EXTRA);
 		}
 	} else {
-		char filename[256]{};
-		mysnprintf(filename, "./single/%s", cur_replay.script_name.c_str());
-		if(!preload_script(pduel, filename)) {
+		std::string full_path = "./single/" + cur_replay.script_name;
+		if(!preload_script(pduel, full_path.c_str())) {
 			return false;
 		}
 	}
