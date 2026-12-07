@@ -9,9 +9,10 @@
 
 namespace ygo {
 
+Replay ReplayMode::cur_replay;
+
 namespace {
 	intptr_t pduel{};
-	Replay cur_replay;
 	bool is_continuing{true};
 	bool is_closing{};
 	bool is_pausing{};
