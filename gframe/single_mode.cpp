@@ -45,15 +45,10 @@ void SingleMode::SinglePlayThread() {
 	rh.base.props[7] = static_cast<uint8_t>(ShuffleVersion::None);
 	for (auto& x : rh.seed_sequence)
 		x = rd();
-	std::seed_seq seed(rh.seed_sequence, rh.seed_sequence + SEED_COUNT);
-	std::mt19937 rnd(seed);
-	uint32_t duel_seed[SEED_COUNT]{};
-	for (auto& x : duel_seed)
-		x = rnd();
 	set_script_reader(DataManager::ScriptReaderEx);
 	set_card_reader(DataManager::CardReader);
 	set_message_handler(SingleMode::MessageHandler);
-	pduel = create_duel_v2(duel_seed);
+	pduel = create_duel_v2(rh.seed_sequence);
 	set_player_info(pduel, 0, start_lp, start_hand, draw_count);
 	set_player_info(pduel, 1, start_lp, start_hand, draw_count);
 	mainGame->dInfo.lp[0] = start_lp;
