@@ -12,7 +12,7 @@ namespace ygo {
 struct CardDataC;
 struct LFList;
 
-class DeckBuilder: public irr::IEventReceiver {
+class DeckBuilder final : public irr::IEventReceiver {
 public:
 	DeckBuilder();
 	bool OnEvent(const irr::SEvent& event) override;

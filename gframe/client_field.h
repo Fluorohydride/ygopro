@@ -8,6 +8,7 @@
 #include <memory>
 #include <IEventReceiver.h>
 #include <vector3d.h>
+#include "client_card.h"
 
 namespace irr {
 	namespace gui {
@@ -31,7 +32,7 @@ struct ChainInfo {
 	std::set<ClientCard*> target;
 };
 
-class ClientField: public irr::IEventReceiver {
+class ClientField final : public irr::IEventReceiver {
 public:
 	std::vector<ClientCard*> deck[2];
 	std::vector<ClientCard*> hand[2];
@@ -100,7 +101,6 @@ public:
 	bool tag_teammate_surrender{ false };
 
 	ClientField();
-	~ClientField() override;
 	void Clear();
 	void Initial(int player, int deckc, int extrac, int sidec = 0);
 	ClientCard* CreateCard();

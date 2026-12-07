@@ -155,7 +155,7 @@ private:
 };
 
 //! Class representing a TrueType font.
-class CGUITTFont : public IGUIFont {
+class CGUITTFont final : public IGUIFont {
 public:
 	//! Creates a new TrueType font and returns a pointer to it.  The pointer must be drop()'ed when finished.
 	//! \param env The IGUIEnvironment the font loads out of.
@@ -258,7 +258,7 @@ public:
 	s32 getKerningHeight() const override;
 
 	//! Define which characters should not be drawn by the font.
-	void setInvisibleCharacters(const wchar_t *s) final;
+	void setInvisibleCharacters(const wchar_t *s) override;
 
 	//! Get the last glyph page if there's still available slots.
 	//! If not, it will return zero.
