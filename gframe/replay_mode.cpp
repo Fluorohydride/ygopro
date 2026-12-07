@@ -1,5 +1,6 @@
 #include <random>
 #include <thread>
+#include <vector>
 #include "replay_mode.h"
 #include "duelclient.h"
 #include "game.h"
@@ -8,18 +9,25 @@
 
 namespace ygo {
 
-intptr_t ReplayMode::pduel = 0;
-Replay ReplayMode::cur_replay;
-bool ReplayMode::is_continuing = true;
-bool ReplayMode::is_closing = false;
-bool ReplayMode::is_pausing = false;
-bool ReplayMode::is_paused = false;
-bool ReplayMode::is_swaping = false;
-bool ReplayMode::is_restarting = false;
-bool ReplayMode::exit_pending = false;
-int ReplayMode::skip_turn = 0;
-int ReplayMode::current_step = 0;
-int ReplayMode::skip_step = 0;
+namespace {
+	intptr_t pduel{};
+	Replay cur_replay;
+	bool is_continuing{true};
+	bool is_closing{};
+	bool is_pausing{};
+	bool is_paused{};
+	bool is_swaping{};
+	bool is_restarting{};
+	bool exit_pending{};
+	int skip_turn{};
+	int current_step{};
+	int skip_step{};
+
+	inline void ReloadLocation(int player, int location, int flag, std::vector<unsigned char>& queryBuffer) {
+		query_field_card(pduel, player, location, flag, queryBuffer.data(), 0);
+		mainGame->dField.UpdateFieldCard(mainGame->LocalPlayer(player), location, queryBuffer.data());
+	}
+}
 
 bool ReplayMode::StartReplay(int skipturn) {
 	skip_turn = skipturn;
@@ -858,10 +866,6 @@ bool ReplayMode::ReplayAnalyze(unsigned char* msg, unsigned int len) {
 		}
 	}
 	return true;
-}
-inline void ReplayMode::ReloadLocation(int player, int location, int flag, std::vector<unsigned char>& queryBuffer) {
-	query_field_card(pduel, player, location, flag, queryBuffer.data(), 0);
-	mainGame->dField.UpdateFieldCard(mainGame->LocalPlayer(player), location, queryBuffer.data());
 }
 void ReplayMode::ReplayRefresh(int flag) {
 	std::vector<unsigned char> queryBuffer;
