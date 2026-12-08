@@ -269,7 +269,6 @@ jobs:
       matrix:
         name:
           - windows-x86-sse2
-#          - windows-no-dxsdk
           - windows-x64-avx2
           - windows-x64-no-simd
           - windows-arm64
@@ -281,11 +280,6 @@ jobs:
             vs: vs2022
             platform: Win32
             simd: sse2
-#          - name: windows-no-dxsdk
-#            os: windows-2022
-#            vs: vs2022
-#            platform: x64
-#            nodxsdk: true
           - name: windows-x64-avx2
             os: windows-2022
             vs: vs2022
@@ -363,35 +357,6 @@ jobs:
       shell: bash
       run: |
         7z x ${{ steps.premake.outputs.filepath }}
-
-    - name: Check DirectX SDK
-      if: matrix.nodxsdk != true
-      id: dxsdk
-      uses: actions/cache@v5
-      with:
-        key: dxsdk
-        path: DXSDK
-
-    - name: Download DirectX SDK
-      if: matrix.nodxsdk != true && steps.dxsdk.outputs.cache-hit != 'true'
-      id: dxsdk-download
-      uses: mercury233/action-cache-download-file@42a33307a0e00b163efaf26f29149a62d7bbd37d
-      with:
-        url: https://download.microsoft.com/download/a/e/7/ae743f1f-632b-4809-87a9-aa1bb3458e31/DXSDK_Jun10.exe
-        sha256: 705271dc83bfee54d9b94e028426e288d5f070784b7446d164f48ecfbb2a02cb
-
-    - name: Install DirectX SDK
-      if: matrix.nodxsdk != true && steps.dxsdk.outputs.cache-hit != 'true'
-      shell: bash
-      run: |
-        7z x ${{ steps.dxsdk-download.outputs.filepath }} -aoa
-
-    - name: Set DirectX SDK environment variable
-      if: matrix.nodxsdk != true
-      shell: pwsh
-      run: |
-        $dxsdkPath = Resolve-Path 'DXSDK'
-        "DXSDK_DIR=$($dxsdkPath.ProviderPath)\" | Out-File -FilePath $env:GITHUB_ENV -Append
 
     - name: Configure libevent
       shell: bash
