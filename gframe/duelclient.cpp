@@ -45,6 +45,10 @@ namespace {
 	event* resp_event{};
 	const std::set<int> select_effectyn_id{ 95, 96, 97, 218, 219, 220 };
 
+	std::vector<uint32_t> pending_override_deck;
+	uint32_t pending_override_deck_main_count{};
+	uint32_t pending_override_deck_side_count{};
+
 	void EndRefreshHost() {
 		is_refreshing = false;
 		if(close_reason != CLIENT_CLOSE_REASON_EXIT)
@@ -481,6 +485,28 @@ void DuelClient::HandleSTOCPacketLan(unsigned char* data, size_t len) {
 		mainGame->gMutex.unlock();
 		break;
 	}
+	case STOC_OVERRIDE_DECK: {
+		if (len < 1 + sizeof(uint32_t) * 2)
+			return;
+		uint32_t main_count = BufferIO::Read<uint32_t>(pdata);
+		uint32_t side_count = BufferIO::Read<uint32_t>(pdata);
+		if (main_count > MAINC_MAX || side_count > SIDEC_MAX)
+			return;
+		if (len - 1 < (2 + main_count + side_count) * sizeof(uint32_t))
+			return;
+		uint32_t deckbuf[MAINC_MAX + SIDEC_MAX];
+		std::memcpy(deckbuf, pdata, (main_count + side_count) * sizeof(uint32_t));
+		if(mainGame->is_building && mainGame->is_siding) {
+			pending_override_deck.assign(deckbuf, deckbuf + main_count + side_count);
+			pending_override_deck_main_count = main_count;
+			pending_override_deck_side_count = side_count;
+			break;
+		}
+		mainGame->gMutex.lock();
+		DeckManager::LoadDeck(deckManager.current_deck, deckbuf, main_count, side_count);
+		mainGame->gMutex.unlock();
+		break;
+	}
 	case STOC_JOIN_GAME: {
 		if (len < 1 + sizeof(STOC_JoinGame))
 			return;
@@ -740,6 +766,10 @@ void DuelClient::HandleSTOCPacketLan(unsigned char* data, size_t len) {
 		}
 		mainGame->gMutex.unlock();
 		match_kill = 0;
+		if(!pending_override_deck.empty()) {
+			DeckManager::LoadDeck(deckManager.current_deck, pending_override_deck.data(), pending_override_deck_main_count, pending_override_deck_side_count);
+			pending_override_deck.clear();
+		}
 		break;
 	}
 	case STOC_DUEL_END: {
