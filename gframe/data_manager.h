@@ -123,6 +123,7 @@ public:
 	const wchar_t* unknown_string{ L"???" };
 	irr::io::IFileSystem* IrrFileSystem{};
 
+	static constexpr int CARD_ARTWORK_VERSIONS_OFFSET = 20;
 	static constexpr uint32_t STRING_ID_LOCATION = 1000;
 	static constexpr uint32_t STRING_ID_ATTRIBUTE = 1010;
 	static constexpr uint32_t STRING_ID_RACE = 1020;
