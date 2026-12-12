@@ -61,6 +61,7 @@ bool DataManager::ReadDB(sqlite3* pDB) {
 		cd.attribute = static_cast<decltype(cd.attribute)>(sqlite3_column_int64(pStmt, 9));
 		cd.category = static_cast<decltype(cd.category)>(sqlite3_column_int64(pStmt, 10));
 		// rule_code
+		cd.rule_code = 0;
 		if (cd.code == 5405695) {
 			cd.rule_code = cd.alias;
 			cd.alias = 0;
