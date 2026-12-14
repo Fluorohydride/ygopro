@@ -2,26 +2,11 @@
 #define REPLAY_MODE_H
 
 #include <cstdint>
-#include <vector>
 #include "replay.h"
 
 namespace ygo {
 
 class ReplayMode {
-private:
-	static intptr_t pduel;
-	static bool is_continuing;
-	static bool is_closing;
-	static bool is_pausing;
-	static bool is_paused;
-	static bool is_swaping;
-	static bool is_restarting;
-	static bool exit_pending;
-	static int skip_turn;
-	static int current_step;
-	static int skip_step;
-	static void ReloadLocation(int player, int location, int flag, std::vector<unsigned char>& queryBuffer);
-
 public:
 	static Replay cur_replay;
 	
