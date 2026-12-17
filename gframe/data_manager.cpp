@@ -17,9 +17,8 @@ static const char SELECT_STMT[] = "SELECT datas.id, datas.ot, datas.alias, datas
 " texts.str9, texts.str10, texts.str11, texts.str12, texts.str13, texts.str14, texts.str15, texts.str16 FROM datas INNER JOIN texts ON datas.id = texts.id";
 static constexpr int DATAS_COUNT = 11;
 
-static constexpr int CARD_ARTWORK_VERSIONS_OFFSET = 20;
 static inline bool is_alternative(uint32_t code, uint32_t alias) {
-	return alias && (alias < code + CARD_ARTWORK_VERSIONS_OFFSET) && (code < alias + CARD_ARTWORK_VERSIONS_OFFSET);
+	return alias && (alias < code + DataManager::CARD_ARTWORK_VERSIONS_OFFSET) && (code < alias + DataManager::CARD_ARTWORK_VERSIONS_OFFSET);
 }
 
 DataManager::DataManager() : _datas(32768), _strings(32768) {
