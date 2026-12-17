@@ -430,9 +430,12 @@ void SingleDuel::TPResult(DuelPlayer* dp, unsigned char tp) {
 	last_replay.WriteHeader(rh);
 	last_replay.WriteData(players[0]->name, 40, false);
 	last_replay.WriteData(players[1]->name, 40, false);
+	// Keep the submitted order for siding.
+	auto main0 = pdeck[0].main;
+	auto main1 = pdeck[1].main;
 	if(!host_info.no_shuffle_deck) {
-		rnd.shuffle_vector(pdeck[0].main);
-		rnd.shuffle_vector(pdeck[1].main);
+		rnd.shuffle_vector(main0);
+		rnd.shuffle_vector(main1);
 	}
 	time_limit[0] = host_info.time_limit;
 	time_limit[1] = host_info.time_limit;
@@ -458,9 +461,9 @@ void SingleDuel::TPResult(DuelPlayer* dp, unsigned char tp) {
 			last_replay.WriteInt32((*cit)->code, false);
 		}
 	};
-	load(pdeck[0].main, 0, LOCATION_DECK);
+	load(main0, 0, LOCATION_DECK);
 	load(pdeck[0].extra, 0, LOCATION_EXTRA);
-	load(pdeck[1].main, 1, LOCATION_DECK);
+	load(main1, 1, LOCATION_DECK);
 	load(pdeck[1].extra, 1, LOCATION_EXTRA);
 	last_replay.Flush();
 	unsigned char startbuf[32]{};
@@ -546,8 +549,10 @@ void SingleDuel::DuelEndProc() {
 			ready[1] = false;
 			players[0]->state = CTOS_UPDATE_DECK;
 			players[1]->state = CTOS_UPDATE_DECK;
-			NetServer::SendPacketToPlayer(players[0], STOC_CHANGE_SIDE);
-			NetServer::SendPacketToPlayer(players[1], STOC_CHANGE_SIDE);
+			for(int i = 0; i < 2; ++i) {
+				auto deckbuf = DeckManager::SerializeDeck(pdeck[i]);
+				NetServer::SendBufferToPlayer(players[i], STOC_CHANGE_SIDE, deckbuf.data(), deckbuf.size());
+			}
 			for(auto oit = observers.begin(); oit != observers.end(); ++oit)
 				NetServer::SendPacketToPlayer(*oit, STOC_WAITING_SIDE);
 			duel_stage = DUEL_STAGE_SIDING;

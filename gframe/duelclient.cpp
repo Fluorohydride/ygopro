@@ -282,6 +282,14 @@ void DuelClient::ClientThread() {
 void DuelClient::HandleSTOCPacketLan(unsigned char* data, size_t len) {
 	unsigned char* pdata = data;
 	unsigned char pktType = BufferIO::Read<uint8_t>(pdata);
+	int end_message = 1500;
+	if(pktType == STOC_CHANGE_SIDE) {
+		std::lock_guard<std::mutex> lock(mainGame->gMutex);
+		if(!mainGame->deckBuilder.LoadSideDeck(pdata, len - 1)) {
+			end_message = 1408;
+			pktType = STOC_DUEL_END;
+		}
+	}
 	switch(pktType) {
 	case STOC_GAME_MSG: {
 		if (len < 1 + sizeof(unsigned char))
@@ -450,9 +458,9 @@ void DuelClient::HandleSTOCPacketLan(unsigned char* data, size_t len) {
 		mainGame->deckBuilder.is_starting_dragging = false;
 		mainGame->deckBuilder.readonly = false;
 		mainGame->deckBuilder.showing_pack = false;
-		mainGame->deckBuilder.pre_mainc = deckManager.current_deck.main.size();
-		mainGame->deckBuilder.pre_extrac = deckManager.current_deck.extra.size();
-		mainGame->deckBuilder.pre_sidec = deckManager.current_deck.side.size();
+		mainGame->deckBuilder.draging_pointer = nullptr;
+		mainGame->deckBuilder.hovered_pos = 0;
+		mainGame->deckBuilder.hovered_seq = -1;
 		mainGame->device->setEventReceiver(&mainGame->deckBuilder);
 		mainGame->gMutex.unlock();
 		break;
@@ -747,7 +755,7 @@ void DuelClient::HandleSTOCPacketLan(unsigned char* data, size_t len) {
 		if(mainGame->dInfo.player_type < 7)
 			mainGame->btnLeaveGame->setVisible(false);
 		mainGame->CloseGameButtons();
-		mainGame->stMessage->setText(dataManager.GetSysString(1500));
+		mainGame->stMessage->setText(dataManager.GetSysString(end_message));
 		mainGame->PopupElement(mainGame->wMessage);
 		mainGame->gMutex.unlock();
 		mainGame->actionSignal.Reset();
@@ -4109,16 +4117,7 @@ void DuelClient::SendResponse() {
 	}
 }
 void DuelClient::SendUpdateDeck(const Deck& deck) {
-	std::vector<unsigned char> deckbuf;
-	deckbuf.reserve(1024);
-	BufferIO::VectorWrite<uint32_t>(deckbuf, static_cast<uint32_t>(deck.main.size() + deck.extra.size()));
-	BufferIO::VectorWrite<uint32_t>(deckbuf, static_cast<uint32_t>(deck.side.size()));
-	for (const auto& card: deck.main)
-		BufferIO::VectorWrite<uint32_t>(deckbuf, card->code);
-	for (const auto& card: deck.extra)
-		BufferIO::VectorWrite<uint32_t>(deckbuf, card->code);
-	for (const auto& card: deck.side)
-		BufferIO::VectorWrite<uint32_t>(deckbuf, card->code);
+	auto deckbuf = DeckManager::SerializeDeck(deck);
 	SendBufferToServer(CTOS_UPDATE_DECK, deckbuf.data(), deckbuf.size());
 }
 void DuelClient::BeginRefreshHost() {
