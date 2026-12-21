@@ -149,13 +149,23 @@ uint32_t DeckManager::CheckDeck(const Deck& deck, unsigned int lfhash, size_t ru
 	}
 	return 0;
 }
-void DeckManager::AppendDeckCodes(std::vector<unsigned char>& deckbuf, const Deck& deck) {
+std::vector<unsigned char> DeckManager::SerializeDeck(const Deck& deck, DeckHeader header) {
+	std::vector<unsigned char> deckbuf;
+	deckbuf.reserve(1024);
+	if(header == DeckHeader::Legacy) {
+		BufferIO::VectorWrite<uint32_t>(deckbuf, static_cast<uint32_t>(deck.main.size() + deck.extra.size()));
+		BufferIO::VectorWrite<uint32_t>(deckbuf, static_cast<uint32_t>(deck.side.size()));
+	} else {
+		BufferIO::VectorWrite<uint8_t>(deckbuf, static_cast<uint8_t>(deck.main.size()));
+		BufferIO::VectorWrite<uint8_t>(deckbuf, static_cast<uint8_t>(deck.extra.size() | (deck.side.size() << 4)));
+	}
 	for (const auto& card: deck.main)
 		BufferIO::VectorWrite<uint32_t>(deckbuf, card->code);
 	for (const auto& card: deck.extra)
 		BufferIO::VectorWrite<uint32_t>(deckbuf, card->code);
 	for (const auto& card: deck.side)
 		BufferIO::VectorWrite<uint32_t>(deckbuf, card->code);
+	return deckbuf;
 }
 uint32_t DeckManager::LoadDeck(Deck& deck, uint32_t dbuf[], uint32_t mainc, uint32_t sidec, bool is_packlist) {
 	deck.clear();
