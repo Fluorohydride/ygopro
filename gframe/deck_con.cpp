@@ -64,6 +64,38 @@ DeckBuilder::DeckBuilder() {
 	std::seed_seq seq(seed.begin(), seed.end());
 	rnd.seed(seq);
 }
+bool DeckBuilder::LoadSideDeck(unsigned char* data, size_t len) {
+	if(len < 2)
+		return false;
+	const size_t mainc = BufferIO::Read<uint8_t>(data);
+	const auto extra_side = BufferIO::Read<uint8_t>(data);
+	const size_t extrac = extra_side & 0xf;
+	const size_t sidec = extra_side >> 4;
+	if(mainc > DECK_MAX_SIZE || extrac > EXTRA_MAX_SIZE || sidec > SIDE_MAX_SIZE
+		|| len != 2 + (mainc + extrac + sidec) * sizeof(uint32_t))
+		return false;
+
+	pre_deck.clear();
+	unknown_cards.clear();
+	const auto& cards = dataManager.GetDataTable();
+	auto load = [&](std::vector<const CardDataC*>& section, size_t count) {
+		for(size_t i = 0; i < count; ++i) {
+			auto code = BufferIO::Read<uint32_t>(data);
+			auto it = cards.find(code);
+			if(it == cards.end()) {
+				auto& unknown = unknown_cards[code];
+				unknown.code = code;
+				section.push_back(&unknown);
+			} else
+				section.push_back(&it->second);
+		}
+	};
+	load(pre_deck.main, mainc);
+	load(pre_deck.extra, extrac);
+	load(pre_deck.side, sidec);
+	deckManager.current_deck = pre_deck;
+	return true;
+}
 void DeckBuilder::Initialize() {
 	mainGame->is_building = true;
 	mainGame->is_siding = false;
@@ -139,6 +171,13 @@ bool DeckBuilder::OnEvent(const irr::SEvent& event) {
 	if(mainGame->dField.OnCommonEvent(event))
 		return false;
 	auto& _datas = dataManager.GetDataTable();
+	auto hovered_card = [&]() -> const CardDataC* {
+		auto it = _datas.find(hovered_code);
+		if(it != _datas.end())
+			return &it->second;
+		auto unknown = unknown_cards.find(hovered_code);
+		return mainGame->is_siding && unknown != unknown_cards.end() ? &unknown->second : nullptr;
+	};
 	switch(event.EventType) {
 	case irr::EET_GUI_EVENT: {
 		irr::s32 id = event.GUIEvent.Caller->getID();
@@ -689,9 +728,9 @@ bool DeckBuilder::OnEvent(const irr::SEvent& event) {
 				break;
 			}
 			case BUTTON_SIDE_OK: {
-				if(deckManager.current_deck.main.size() != pre_mainc
-					|| deckManager.current_deck.extra.size() != pre_extrac
-					|| deckManager.current_deck.side.size() != pre_sidec) {
+				if(deckManager.current_deck.main.size() != pre_deck.main.size()
+					|| deckManager.current_deck.extra.size() != pre_deck.extra.size()
+					|| deckManager.current_deck.side.size() != pre_deck.side.size()) {
 					soundManager.PlaySoundEffect(SOUND_INFO);
 					mainGame->env->addMessageBox(L"", dataManager.GetSysString(1410));
 					break;
@@ -701,7 +740,8 @@ bool DeckBuilder::OnEvent(const irr::SEvent& event) {
 				break;
 			}
 			case BUTTON_SIDE_RELOAD: {
-				load_current_deck(mainGame->cbCategorySelect, mainGame->cbDeckSelect);
+				deckManager.current_deck = pre_deck;
+				GetHoveredCard();
 				break;
 			}
 			case BUTTON_BIG_CARD_ORIG_SIZE: {
@@ -1066,14 +1106,12 @@ bool DeckBuilder::OnEvent(const irr::SEvent& event) {
 				break;
 			dragx = event.MouseInput.X;
 			dragy = event.MouseInput.Y;
-			auto dit = _datas.find(hovered_code);
-			if (dit == _datas.end()) {
-				draging_pointer = nullptr;
+			draging_pointer = hovered_card();
+			if(!draging_pointer) {
 				is_starting_dragging = false;
 				is_draging = false;
 				break;
 			}
-			draging_pointer = &dit->second;
 			if(hovered_pos == 4) {
 				if(!check_limit(draging_pointer))
 					break;
@@ -1127,10 +1165,9 @@ bool DeckBuilder::OnEvent(const irr::SEvent& event) {
 					break;
 				if(hovered_pos == 0 || hovered_seq == -1)
 					break;
-				auto pointer = _datas.find(hovered_code);
-				if (pointer == _datas.end())
+				auto cd = hovered_card();
+				if(!cd)
 					break;
-				auto cd = &pointer->second;
 				soundManager.PlaySoundEffect(SOUND_CARD_DROP);
 				if(hovered_pos == 1) {
 					if(push_side(cd))
@@ -1788,7 +1825,7 @@ bool DeckBuilder::push_main(const CardDataC* pointer, int seq) {
 	return true;
 }
 bool DeckBuilder::push_extra(const CardDataC* pointer, int seq) {
-	if(!(pointer->type & (TYPE_FUSION | TYPE_SYNCHRO | TYPE_XYZ | TYPE_LINK)))
+	if(!(pointer->type & TYPES_EXTRA_DECK) && !(mainGame->is_siding && !pointer->type))
 		return false;
 	auto& container = deckManager.current_deck.extra;
 	int maxc = mainGame->is_siding ? EXTRA_MAX_SIZE + 5 : EXTRA_MAX_SIZE;
