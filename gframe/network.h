@@ -281,7 +281,7 @@ public:
 #define STOC_SELECT_TP		0x4		// no data
 #define STOC_HAND_RESULT	0x5		// STOC_HandResult
 #define STOC_TP_RESULT		0x6		// reserved
-#define STOC_CHANGE_SIDE	0x7		// same as CTOS_UPDATE_DECK
+#define STOC_CHANGE_SIDE	0x7		// uint8_t mainc, uint8_t (extrac | sidec << 4), uint32_t[mainc+extrac+sidec]
 #define STOC_WAITING_SIDE	0x8		// no data
 #define STOC_DECK_COUNT		0x9		// int16_t[6]
 #define STOC_CREATE_GAME	0x11	// reserved

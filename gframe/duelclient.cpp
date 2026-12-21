@@ -4117,7 +4117,11 @@ void DuelClient::SendResponse() {
 	}
 }
 void DuelClient::SendUpdateDeck(const Deck& deck) {
-	auto deckbuf = DeckManager::SerializeDeck(deck);
+	std::vector<unsigned char> deckbuf;
+	deckbuf.reserve(1024);
+	BufferIO::VectorWrite<uint32_t>(deckbuf, static_cast<uint32_t>(deck.main.size() + deck.extra.size()));
+	BufferIO::VectorWrite<uint32_t>(deckbuf, static_cast<uint32_t>(deck.side.size()));
+	DeckManager::AppendDeckCodes(deckbuf, deck);
 	SendBufferToServer(CTOS_UPDATE_DECK, deckbuf.data(), deckbuf.size());
 }
 void DuelClient::BeginRefreshHost() {

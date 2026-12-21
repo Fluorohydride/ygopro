@@ -65,38 +65,34 @@ DeckBuilder::DeckBuilder() {
 	rnd.seed(seq);
 }
 bool DeckBuilder::LoadSideDeck(unsigned char* data, size_t len) {
-	if(len < 2 * sizeof(uint32_t))
+	if(len < 2)
 		return false;
-	auto mainc = BufferIO::Read<uint32_t>(data);
-	auto sidec = BufferIO::Read<uint32_t>(data);
-	if(mainc > DECK_MAX_SIZE + EXTRA_MAX_SIZE || sidec > SIDE_MAX_SIZE
-		|| len != (2 + mainc + sidec) * sizeof(uint32_t))
+	const size_t mainc = BufferIO::Read<uint8_t>(data);
+	const auto extra_side = BufferIO::Read<uint8_t>(data);
+	const size_t extrac = extra_side & 0xf;
+	const size_t sidec = extra_side >> 4;
+	if(mainc > DECK_MAX_SIZE || extrac > EXTRA_MAX_SIZE || sidec > SIDE_MAX_SIZE
+		|| len != 2 + (mainc + extrac + sidec) * sizeof(uint32_t))
 		return false;
 
 	pre_deck.clear();
 	unknown_cards.clear();
 	const auto& cards = dataManager.GetDataTable();
-	bool extra = false;
-	for(uint32_t i = 0; i < mainc + sidec; ++i) {
-		auto code = BufferIO::Read<uint32_t>(data);
-		auto it = cards.find(code);
-		// Unknown cards follow the previous card's section.
-		const CardDataC* card;
-		if(it == cards.end()) {
-			auto& unknown = unknown_cards[code];
-			unknown.code = code;
-			card = &unknown;
-		} else {
-			card = &it->second;
-			extra = card->type & TYPES_EXTRA_DECK;
+	auto load = [&](std::vector<const CardDataC*>& section, size_t count) {
+		for(size_t i = 0; i < count; ++i) {
+			auto code = BufferIO::Read<uint32_t>(data);
+			auto it = cards.find(code);
+			if(it == cards.end()) {
+				auto& unknown = unknown_cards[code];
+				unknown.code = code;
+				section.push_back(&unknown);
+			} else
+				section.push_back(&it->second);
 		}
-		if(i >= mainc)
-			pre_deck.side.push_back(card);
-		else if(extra || pre_deck.main.size() == DECK_MAX_SIZE)
-			pre_deck.extra.push_back(card);
-		else
-			pre_deck.main.push_back(card);
-	}
+	};
+	load(pre_deck.main, mainc);
+	load(pre_deck.extra, extrac);
+	load(pre_deck.side, sidec);
 	deckManager.current_deck = pre_deck;
 	return true;
 }

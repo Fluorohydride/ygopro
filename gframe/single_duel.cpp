@@ -550,7 +550,12 @@ void SingleDuel::DuelEndProc() {
 			players[0]->state = CTOS_UPDATE_DECK;
 			players[1]->state = CTOS_UPDATE_DECK;
 			for(int i = 0; i < 2; ++i) {
-				auto deckbuf = DeckManager::SerializeDeck(pdeck[i]);
+				const auto& deck = pdeck[i];
+				std::vector<unsigned char> deckbuf;
+				deckbuf.reserve(1024);
+				BufferIO::VectorWrite<uint8_t>(deckbuf, static_cast<uint8_t>(deck.main.size()));
+				BufferIO::VectorWrite<uint8_t>(deckbuf, static_cast<uint8_t>(deck.extra.size() | (deck.side.size() << 4)));
+				DeckManager::AppendDeckCodes(deckbuf, deck);
 				NetServer::SendBufferToPlayer(players[i], STOC_CHANGE_SIDE, deckbuf.data(), deckbuf.size());
 			}
 			for(auto oit = observers.begin(); oit != observers.end(); ++oit)
