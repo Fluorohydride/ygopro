@@ -202,20 +202,6 @@ bool DeckBuilder::OnEvent(const irr::SEvent& event) {
 				const wchar_t* dname = mainGame->ebDeckname->getText();
 				if(*dname == 0)
 					break;
-				int sel = -1;
-				for(int i = 0; i < (int)mainGame->cbDBDecks->getItemCount(); ++i) {
-					if(!std::wcscmp(dname, mainGame->cbDBDecks->getItem(i))) {
-						sel = i;
-						break;
-					}
-				}
-				if(sel >= 0)
-					mainGame->cbDBDecks->setSelected(sel);
-				else {
-					mainGame->cbDBDecks->addItem(dname);
-					mainGame->cbDBDecks->setSelected(mainGame->cbDBDecks->getItemCount() - 1);
-				}
-				prev_deck = mainGame->cbDBDecks->getSelected();
 				int catesel = mainGame->cbDBCategory->getSelected();
 				wchar_t catepath[256];
 				DeckManager::GetCategoryPath(catepath, catesel, mainGame->cbDBCategory->getText());
@@ -226,14 +212,30 @@ bool DeckBuilder::OnEvent(const irr::SEvent& event) {
 					mainGame->PopupElement(mainGame->wACMessage, 20);
 					is_modified = false;
 					if(catesel == -1) {
-						catesel = 2;
+						catesel = DECK_CATEGORY_NONE;
 						prev_category = catesel;
-						RefreshReadonly(catesel);
 						mainGame->cbDBCategory->setSelected(catesel);
 						mainGame->btnManageDeck->setEnabled(true);
 						mainGame->cbDBCategory->setEnabled(true);
 						mainGame->cbDBDecks->setEnabled(true);
 					}
+					// restore the selection by index after rebuilding the list
+					auto cbDecks = mainGame->cbDBDecks;
+					mainGame->RefreshDeck(mainGame->cbDBCategory, cbDecks);
+					prev_deck = -1;
+					for(int i = 0; i < (int)cbDecks->getItemCount(); ++i) {
+						const wchar_t* name = cbDecks->getItem(i);
+						if(!std::wcscmp(dname, name)) {
+							prev_deck = i;
+							break;
+						}
+#ifdef _WIN32
+						if(!mywcsncasecmp(dname, name, 256))
+							prev_deck = i;
+#endif
+					}
+					cbDecks->setSelected(prev_deck);
+					RefreshReadonly(catesel);
 				}
 				break;
 			}
