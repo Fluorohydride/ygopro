@@ -90,10 +90,17 @@ void SingleMode::SinglePlayThread() {
 		if(!preload_script(pduel, filename))
 			slen = 0;
 	}
-	if(slen == 0) {
+	int len = get_message_length(pduel);
+	if(slen == 0 || len < 0) {
 		end_duel(pduel);
 		pduel = 0;
 		return;
+	}
+	std::vector<unsigned char> engineBuffer;
+	engineBuffer.reserve(SIZE_MESSAGE_BUFFER);
+	if (len > 0) {
+		engineBuffer.resize(len);
+		get_message(pduel, engineBuffer.data());
 	}
 	mainGame->gMutex.lock();
 	mainGame->HideElement(mainGame->wSinglePlay);
@@ -110,11 +117,8 @@ void SingleMode::SinglePlayThread() {
 	mainGame->dInfo.isSingleMode = true;
 	mainGame->device->setEventReceiver(&mainGame->dField);
 	mainGame->gMutex.unlock();
-	std::vector<unsigned char> engineBuffer;
-	engineBuffer.resize(SIZE_MESSAGE_BUFFER);
 	is_closing = false;
 	is_continuing = true;
-	int len = get_message(pduel, engineBuffer.data());
 	if (len > 0)
 		is_continuing = SinglePlayAnalyze(engineBuffer.data(), len);
 	last_replay.BeginRecord();
