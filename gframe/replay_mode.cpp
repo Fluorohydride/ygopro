@@ -90,9 +90,9 @@ void ReplayMode::ReplayThread() {
 	is_continuing = true;
 	skip_step = 0;
 	if(mainGame->dInfo.isSingleMode) {
-		if (get_message_length(pduel) > engineBuffer.size())
-			engineBuffer.resize(get_message_length(pduel));
-		int len = get_message(pduel, engineBuffer.data());
+		if (get_message_length_v2(pduel) > engineBuffer.size())
+			engineBuffer.resize(get_message_length_v2(pduel));
+		int len = get_message_v2(pduel, engineBuffer.data(), engineBuffer.size());
 		if (len > 0)
 			is_continuing = ReplayAnalyze(engineBuffer.data(), len);
 	} else {
@@ -124,11 +124,11 @@ void ReplayMode::ReplayThread() {
 				if(mainGame->dInfo.isSingleMode) {
 					is_continuing = true;
 					skip_step = 0;
-					if (get_message_length(pduel) > engineBuffer.size())
-						engineBuffer.resize(get_message_length(pduel));
-					int len = get_message(pduel, engineBuffer.data());
-					if (len > 0) {
-						is_continuing = ReplayAnalyze(engineBuffer.data(), len);
+					if (get_message_length_v2(pduel) > engineBuffer.size())
+						engineBuffer.resize(get_message_length_v2(pduel));
+					int single_msg_len = get_message_v2(pduel, engineBuffer.data(), engineBuffer.size());
+					if (single_msg_len > 0) {
+						is_continuing = ReplayAnalyze(engineBuffer.data(), single_msg_len);
 					}
 				} else {
 					ReplayRefreshDeck(0);
