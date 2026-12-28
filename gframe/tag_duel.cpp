@@ -488,8 +488,8 @@ void TagDuel::Process() {
 		engLen = result & PROCESSOR_BUFFER_LEN;
 		engFlag = result & PROCESSOR_FLAG;
 		if (engLen > 0) {
-			if (get_message_length(pduel) > engineBuffer.size())
-				engineBuffer.resize(get_message_length(pduel));
+			if (engLen > (int)engineBuffer.size())
+				engineBuffer.resize(engLen);
 			get_message(pduel, engineBuffer.data());
 			stop = Analyze(engineBuffer.data(), engLen);
 		}

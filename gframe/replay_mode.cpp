@@ -109,8 +109,8 @@ void ReplayMode::ReplayThread() {
 		unsigned int result = process(pduel);
 		int len = result & PROCESSOR_BUFFER_LEN;
 		if (len > 0) {
-			if (get_message_length(pduel) > engineBuffer.size())
-				engineBuffer.resize(get_message_length(pduel));
+			if (len > (int)engineBuffer.size())
+				engineBuffer.resize(len);
 			get_message(pduel, engineBuffer.data());
 			is_continuing = ReplayAnalyze(engineBuffer.data(), len);
 			if(is_restarting) {
