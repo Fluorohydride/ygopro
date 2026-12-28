@@ -116,7 +116,7 @@ void SingleMode::SinglePlayThread() {
 	is_continuing = true;
 	if (get_message_length(pduel) > engineBuffer.size())
 		engineBuffer.resize(get_message_length(pduel));
-	int len = get_message(pduel, engineBuffer.data());
+	int len = get_message_v2(pduel, engineBuffer.data(), engineBuffer.size());
 	if (len > 0)
 		is_continuing = SinglePlayAnalyze(engineBuffer.data(), len);
 	last_replay.BeginRecord();
