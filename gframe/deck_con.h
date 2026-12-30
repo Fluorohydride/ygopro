@@ -6,16 +6,18 @@
 #include <random>
 #include <IEventReceiver.h>
 #include <vector2d.h>
+#include "data_manager.h"
+#include "deck.h"
 
 namespace ygo {
 
-struct CardDataC;
 struct LFList;
 
 class DeckBuilder final : public irr::IEventReceiver {
 public:
 	DeckBuilder();
 	bool OnEvent(const irr::SEvent& event) override;
+	bool LoadSideDeck(unsigned char* data, size_t len);
 	void Initialize();
 	void Terminate();
 	void GetHoveredCard();
@@ -70,9 +72,8 @@ public:
 	int dragy{};
 	int bigcard_code{};
 	float bigcard_zoom{};
-	size_t pre_mainc{};
-	size_t pre_extrac{};
-	size_t pre_sidec{};
+	Deck pre_deck;
+	std::unordered_map<uint32_t, CardDataC> unknown_cards;
 	const CardDataC* draging_pointer{};
 	int prev_category{};
 	int prev_deck{};
